@@ -1,1 +1,1 @@
-../plan_skills/projects/upctl-compose.md
+@AGENTS.md

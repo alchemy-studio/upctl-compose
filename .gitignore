@@ -28,3 +28,13 @@ dist/
 
 # authcoreadmin
 authcoreadmin/dist/
+
+# agent-config gitignore gate
+graphify-out/
+.claude-mem/
+temp_args.json
+ERROR.md
+%SystemDrive%/
+%USERPROFILE%/
+Thumbs.db
+.project-memory-backups/
