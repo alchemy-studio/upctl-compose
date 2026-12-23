@@ -5,7 +5,7 @@ const BASE_URL = "http://localhost:8088";
 
 /** Generate a dev JWT for API calls. */
 function generateJwt(): string {
-  const jwtKey = process.env.JWT_KEY || "upctl-dev-jwt-key-change-in-production";
+  const jwtKey = process.env.JWT_KEY || "*";
   const htyToken = {
     token_id: "e2e-test",
     hty_id: null,
@@ -36,7 +36,7 @@ async function login(page: Page) {
   await page.goto(`${BASE_URL}/login`);
   await page.waitForSelector('input[placeholder="用户名"]');
   await page.locator('input[placeholder="用户名"]').fill("demo");
-  await page.locator('input[placeholder="密码"]').fill("demo123");
+  await page.locator('input[placeholder="密码"]').fill("*");
   await page.locator('button:has-text("登录")').click();
   // Wait for JWT to be stored (login API succeeded)
   await page.waitForFunction(

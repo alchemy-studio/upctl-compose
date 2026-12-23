@@ -5,7 +5,7 @@ const BASE_URL = "http://localhost:8088";
 
 /** Generate a dev JWT (fallback for non-login test scenarios). */
 function generateJwt(): string {
-  const jwtKey = process.env.JWT_KEY || "upctl-dev-jwt-key-change-in-production";
+  const jwtKey = process.env.JWT_KEY || "*";
   const htyToken = {
     token_id: "e2e-test",
     hty_id: null,
@@ -37,7 +37,7 @@ function generateJwt(): string {
 }
 
 /** Log in via the username/password form and wait for redirect. */
-async function loginViaForm(page: Page, username = "demo", password = "demo123") {
+async function loginViaForm(page: Page, username = "demo", password = "*") {
   await page.goto(`${BASE_URL}/login`);
   await page.waitForSelector('input[placeholder="用户名"]');
   await page.locator('input[placeholder="用户名"]').fill(username);

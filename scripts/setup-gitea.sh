@@ -9,7 +9,7 @@
 set -e
 
 GITEA_INTERNAL_URL="${GITEA_INTERNAL_URL:-http://gitea:3000}"
-AUTH_HEADER="${GITEA_AUTH_HEADER:-Basic YWktYm90OmFpLWJvdC1kZXYtcGFzcw==}"
+AUTH_HEADER="${GITEA_AUTH_HEADER:-*}"
 
 # Use ai-agent container for curl since it has curl installed
 CURL="docker compose exec -T ai-agent curl -s"

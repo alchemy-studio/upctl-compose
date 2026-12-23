@@ -211,7 +211,7 @@ docker compose exec ai-agent \
     \begin{exampleblock}{管理界面}
       \footnotesize
       \url{http://localhost:3001} \\
-      用户 \texttt{ai-bot / ai-bot-dev-pass}
+      用户 \texttt{ai-bot / *}
     \end{exampleblock}
   \end{columns}
 \end{frame}
@@ -254,7 +254,7 @@ curl -sf localhost:3000/   # AuthCore
     访问 \url{http://localhost:8088}
     \begin{itemize}
       \item 开发模式显示用户名密码登录表单
-      \item 使用 \texttt{demo / demo123} 登录
+      \item 使用 \texttt{demo / *} 登录
       \item AuthCore 验证后直接签发 JWT
       \item 登录后跳转工单列表
     \end{itemize}
@@ -287,7 +287,7 @@ curl -sf localhost:3000/   # AuthCore
   \begin{columns}[T]
     \column{0.55\textwidth}
     地址 \url{http://localhost:3001}\\
-    用户 \texttt{ai-bot / ai-bot-dev-pass}\\
+    用户 \texttt{ai-bot / *}\\
     仓库 \texttt{weli/tickets}\\[4pt]
     标签说明：
     \begin{itemize}

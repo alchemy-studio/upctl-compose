@@ -25,7 +25,7 @@ async function login(page: Page, destination?: string) {
   await page.goto(`${AUTH_ADMIN_URL}/login`, { waitUntil: "networkidle" });
   await page.waitForSelector('input[placeholder="用户名"]');
   await page.locator('input[placeholder="用户名"]').fill("demo");
-  await page.locator('input[placeholder="密码"]').fill("demo123");
+  await page.locator('input[placeholder="密码"]').fill("*");
   await page.locator('button:has-text("登录")').click();
   // Wait for JWT stored
   await page.waitForFunction(

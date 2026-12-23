@@ -24,7 +24,7 @@ WHERE NOT EXISTS (SELECT 1 FROM hty_users WHERE hty_id = 'demo-user');
 
 -- 5. Create user_app_info with username and password
 INSERT INTO user_app_info (id, hty_id, app_id, username, password, is_registered, created_at)
-SELECT gen_random_uuid()::text, 'demo-user', 'demo-app', 'demo', 'demo123', true, now()
+SELECT gen_random_uuid()::text, 'demo-user', 'demo-app', 'demo', '*', true, now()
 WHERE NOT EXISTS (
   SELECT 1 FROM user_app_info WHERE username = 'demo' AND app_id = 'demo-app'
 );
@@ -46,7 +46,7 @@ SELECT 'admin-user', 'admin', true, now(), '管理员'
 WHERE NOT EXISTS (SELECT 1 FROM hty_users WHERE hty_id = 'admin-user');
 
 INSERT INTO user_app_info (id, hty_id, app_id, username, password, is_registered, created_at)
-SELECT gen_random_uuid()::text, 'admin-user', 'demo-app', 'admin', 'admin123', true, now()
+SELECT gen_random_uuid()::text, 'admin-user', 'demo-app', 'admin', '*', true, now()
 WHERE NOT EXISTS (
   SELECT 1 FROM user_app_info WHERE username = 'admin' AND app_id = 'demo-app'
 );
@@ -95,13 +95,13 @@ SELECT 'pending-user', 'pending-demo', true, now(), '待审演示'
 WHERE NOT EXISTS (SELECT 1 FROM hty_users WHERE hty_id = 'pending-user');
 
 INSERT INTO user_app_info (id, hty_id, app_id, username, password, is_registered, created_at)
-SELECT gen_random_uuid()::text, 'pending-user', 'demo-app', 'pending-demo', 'demo123', true, now()
+SELECT gen_random_uuid()::text, 'pending-user', 'demo-app', 'pending-demo', '*', true, now()
 WHERE NOT EXISTS (
   SELECT 1 FROM user_app_info WHERE hty_id = 'pending-user' AND app_id = 'demo-app'
 );
 
 INSERT INTO user_app_info (id, hty_id, app_id, username, password, is_registered, created_at)
-SELECT gen_random_uuid()::text, 'pending-user', 'pending-app', 'pending-demo2', 'demo123', false, now()
+SELECT gen_random_uuid()::text, 'pending-user', 'pending-app', 'pending-demo2', '*', false, now()
 WHERE NOT EXISTS (
   SELECT 1 FROM user_app_info WHERE hty_id = 'pending-user' AND app_id = 'pending-app'
 );
