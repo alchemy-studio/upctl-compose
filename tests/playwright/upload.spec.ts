@@ -10,7 +10,7 @@ const MINI_PNG = Buffer.from(
 );
 
 /** Log in via the username/password form. */
-async function loginViaForm(page: Page, username = "demo", password = "demo123") {
+async function loginViaForm(page: Page, username = "demo", password = "*") {
   await page.goto(`${BASE_URL}/login`);
   await page.waitForSelector('input[placeholder="用户名"]');
   await page.locator('input[placeholder="用户名"]').fill(username);

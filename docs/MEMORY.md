@@ -58,8 +58,8 @@ upctl-compose 是一个 Docker Compose 多容器部署栈，所有服务通过 `
 |------|--------|------|
 | `DEEPSEEK_API_KEY` | 空（需在 `.env` 中配置） | DeepSeek API 密钥 |
 | `DEFAULT_MODEL` | `deepseek-v4-flash` | DeepSeek 模型名称 |
-| `JWT_KEY` | `upctl-dev-jwt-key-change-in-production` | JWT 签名密钥（开发用） |
-| `GITEA_AUTH_HEADER` | `Basic YWktYm90OmFpLWJvdC1kZXYtcGFzcw==` | Gitea API 认证头 |
+| `JWT_KEY` | `*` | JWT 签名密钥（开发用） |
+| `GITEA_AUTH_HEADER` | `*` | Gitea API 认证头 |
 | `POLL_INTERVAL` | `300` | ai-agent 轮询间隔（秒） |
 | `AGENT_BACKEND` | `local` | Agent 后端模式（local/ssh） |
 | `DATA_DIR` | `./data` | upctl-svc 数据目录 |

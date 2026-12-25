@@ -29,7 +29,7 @@ GITEA_API_BASE = os.environ.get(
 
 def generate_jwt() -> str:
     """Generate a JWT for upctl-svc HtyToken auth using dev JWT_KEY."""
-    jwt_key = os.environ.get("JWT_KEY", "upctl-dev-jwt-key-change-in-production")
+    jwt_key = os.environ.get("JWT_KEY", "*")
 
     # Minimal HtyToken with ADMIN role so is_admin_or_tester returns true
     hty_token = {

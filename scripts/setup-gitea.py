@@ -17,7 +17,7 @@ import urllib.request
 import urllib.error
 
 AUTH_HEADER = os.environ.get(
-    "GITEA_AUTH_HEADER", "Basic YWktYm90OmFpLWJvdC1kZXYtcGFzcw=="
+    "GITEA_AUTH_HEADER", "*"
 )
 HEADERS = {
     "Authorization": AUTH_HEADER,
@@ -82,7 +82,7 @@ def main():
                     "db_type": "postgres",
                     "db_host": "postgres:5432",
                     "db_user": "gitea",
-                    "db_passwd": "gitea_dev",
+                    "db_passwd": "*",
                     "db_name": "gitea",
                     "ssl_mode": "disable",
                     "app_name": "Huiwing Ticket System",
@@ -94,8 +94,8 @@ def main():
                     "http_port": "3000",
                     "app_url": "http://localhost:8088/gitea/",
                     "admin_name": "ai-bot",
-                    "admin_passwd": "ai-bot-dev-pass",
-                    "admin_confirm_passwd": "ai-bot-dev-pass",
+                    "admin_passwd": "*",
+                    "admin_confirm_passwd": "*",
                     "admin_email": "ai-bot@example.com",
                 }).encode()
                 s, b = request(f"{GITEA_INSTALL_BASE}/install", method="POST",

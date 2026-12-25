@@ -109,7 +109,7 @@ docker compose exec ai-agent python3 /app/setup-gitea.py
 初始化会创建组织 `weli`、仓库 `tickets`，以及 **approved / in_progress / blocked** 三个工单标签。
 
 访问 `http://localhost:8088` 进入工单管理界面。  
-Gitea 管理后台：`http://localhost:3001`（用户 `ai-bot` / 密码 `ai-bot-dev-pass`）。
+Gitea 管理后台：`http://localhost:3001`（用户 `ai-bot` / 密码 `*`）。
 
 ### 配置 AI Agent（可选）
 

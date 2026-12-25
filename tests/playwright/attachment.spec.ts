@@ -23,7 +23,7 @@ test.describe('Attachment rendering', () => {
       headers: { Authorization: token, 'Content-Type': 'application/json' },
       data: {
         title: 'E2E attachment test ' + Date.now(),
-        body: 'Test attachment [test.pdf](/api/v2/upctl/api/attachment/test.pdf?token=demo123)'
+        body: 'Test attachment [test.pdf](/api/v2/upctl/api/attachment/test.pdf?token=*)'
       }
     });
     const createData = await createResp.json();
