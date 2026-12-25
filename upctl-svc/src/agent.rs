@@ -28,7 +28,7 @@ impl From<String> for AgentError {
 pub enum AgentBackend {
     /// Direct local tmux (Docker / upctl-compose mode)
     Local,
-    /// Via SSH tunnel (moicen Studio mode)
+    /// Via SSH tunnel
     Ssh {
         host: String,
         jump: Option<String>,

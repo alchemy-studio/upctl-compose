@@ -9,7 +9,9 @@
 set -e
 
 GITEA_INTERNAL_URL="${GITEA_INTERNAL_URL:-http://gitea:3000}"
-AUTH_HEADER="${GITEA_AUTH_HEADER:-*}"
+AUTH_HEADER="${GITEA_AUTH_HEADER:-Basic YWktYm90OmFpLWJvdC1kZXYtcGFzcw==}"
+GITEA_OWNER="${GITEA_OWNER:-upctl}"
+GITEA_TICKETS_REPO="${GITEA_TICKETS_REPO:-tickets}"
 
 # Use ai-agent container for curl since it has curl installed
 CURL="docker compose exec -T ai-agent curl -s"
@@ -41,28 +43,28 @@ for i in $(seq 1 15); do
   sleep 2
 done
 
-# Create the weli organization
-echo ">>> Creating 'weli' organization..."
+# Create the tickets organization
+echo ">>> Creating '${GITEA_OWNER}' organization..."
 org_resp=$($CURL -X POST "${GITEA_INTERNAL_URL}/api/v1/orgs" \
   -H "Authorization: ${AUTH_HEADER}" \
   -H "Content-Type: application/json" \
-  -d '{"username": "weli", "full_name": "Huiwing", "visibility": "public"}')
+  -d "{\"username\": \"${GITEA_OWNER}\", \"full_name\": \"UpCtl\", \"visibility\": \"public\"}")
 org_status=$(echo "$org_resp" | python3 -c "import sys,json; print(json.load(sys.stdin).get('id',''))" 2>/dev/null || echo "")
 if [ -n "$org_status" ]; then
-  echo "Organization 'weli' created (id=$org_status)"
+  echo "Organization '${GITEA_OWNER}' created (id=$org_status)"
 else
   echo "Organization response: $(echo $org_resp | head -c 200)"
 fi
 
 # Create the tickets repository
-echo ">>> Creating 'weli/tickets' repository..."
-repo_resp=$($CURL -X POST "${GITEA_INTERNAL_URL}/api/v1/orgs/weli/repos" \
+echo ">>> Creating '${GITEA_OWNER}/${GITEA_TICKETS_REPO}' repository..."
+repo_resp=$($CURL -X POST "${GITEA_INTERNAL_URL}/api/v1/orgs/${GITEA_OWNER}/repos" \
   -H "Authorization: ${AUTH_HEADER}" \
   -H "Content-Type: application/json" \
-  -d '{"name": "tickets", "description": "Ticket management repository", "auto_init": true, "private": false}')
+  -d "{\"name\": \"${GITEA_TICKETS_REPO}\", \"description\": \"Ticket management repository\", \"auto_init\": true, \"private\": false}")
 repo_status=$(echo "$repo_resp" | python3 -c "import sys,json; print(json.load(sys.stdin).get('id',''))" 2>/dev/null || echo "")
 if [ -n "$repo_status" ]; then
-  echo "Repository 'weli/tickets' created (id=$repo_status)"
+  echo "Repository '${GITEA_OWNER}/${GITEA_TICKETS_REPO}' created (id=$repo_status)"
 else
   repo_name=$(echo "$repo_resp" | python3 -c "import sys,json; print(json.load(sys.stdin).get('name',''))" 2>/dev/null || echo "")
   if [ -n "$repo_name" ]; then
@@ -79,7 +81,7 @@ for label_data in \
   '{"name":"in_progress","color":"ffcc00","description":"Currently being processed"}' \
   '{"name":"blocked","color":"ff0000","description":"Blocked - needs attention"}'; do
 
-  label_resp=$($CURL -X POST "${GITEA_INTERNAL_URL}/api/v1/repos/weli/tickets/labels" \
+  label_resp=$($CURL -X POST "${GITEA_INTERNAL_URL}/api/v1/repos/${GITEA_OWNER}/${GITEA_TICKETS_REPO}/labels" \
     -H "Authorization: ${AUTH_HEADER}" \
     -H "Content-Type: application/json" \
     -d "$label_data")

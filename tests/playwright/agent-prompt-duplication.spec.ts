@@ -6,7 +6,7 @@ const API_BASE = `${BASE_URL}/api/v2/upctl/api`;
 
 /** Generate a dev JWT for upctl-compose */
 function generateJwt(roles?: { role_key: string }[]): string {
-  const jwtKey = process.env.JWT_KEY || "*";
+  const jwtKey = process.env.JWT_KEY || "upctl-dev-jwt-key-change-in-production";
   const htyToken = {
     token_id: "e2e-agent-test",
     hty_id: null,

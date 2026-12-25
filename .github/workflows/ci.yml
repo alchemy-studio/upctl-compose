@@ -102,7 +102,7 @@ jobs:
           login_resp=$(curl -s -X POST http://localhost:3000/api/v1/uc/login_with_password \
             -H "Content-Type: application/json" \
             -H "HtyHost: localhost" \
-            -d '{"username":"demo","password":"*"}' 2>/dev/null || echo "FAILED")
+            -d '{"username":"demo","password":"demo123"}' 2>/dev/null || echo "FAILED")
           echo "Login response: ${login_resp:0:200}"
           # Show authcore logs for debugging
           docker compose logs --tail=30 authcore
@@ -162,7 +162,7 @@ jobs:
       - name: Seed Gitea with org/repo/labels
         run: |
           # Ensure admin user exists (Gitea auto-installs with INSTALL_LOCK from env)
-          docker compose exec -T -u git gitea gitea admin user create --config /data/gitea/conf/app.ini --username ai-bot --password * --email ai-bot@example.com --admin 2>&1 || echo "admin may already exist"
+          docker compose exec -T -u git gitea gitea admin user create --config /data/gitea/conf/app.ini --username ai-bot --password ai-bot-dev-pass --email ai-bot@example.com --admin 2>&1 || echo "admin may already exist"
           # Create org, repo, and labels via API
           docker compose cp scripts/setup-gitea.py ai-agent:/app/setup-gitea.py
           docker compose exec -T ai-agent python3 /app/setup-gitea.py
@@ -176,8 +176,8 @@ jobs:
           docker compose exec -T ai-agent bash -c '
             bash -n /app/cleanup_in_progress.sh && echo "SYNTAX OK"
             timeout 10 bash /app/cleanup_in_progress.sh && exit 1 || echo "NO-ENV exits nonzero: OK"
-            export GITEA_API_BASE="http://gitea:3000/api/v1/repos/weli/tickets"
-            export GITEA_AUTH_BASIC="*"
+            export GITEA_API_BASE="http://gitea:3000/api/v1/repos/upctl/tickets"
+            export GITEA_AUTH_BASIC="ai-bot:ai-bot-dev-pass"
             timeout 30 bash /app/cleanup_in_progress.sh && echo "LIVE RUN OK" || echo "LIVE RUN result: $?"
           '
 

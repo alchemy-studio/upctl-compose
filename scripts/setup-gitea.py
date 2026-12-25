@@ -17,8 +17,10 @@ import urllib.request
 import urllib.error
 
 AUTH_HEADER = os.environ.get(
-    "GITEA_AUTH_HEADER", "*"
+    "GITEA_AUTH_HEADER", "Basic YWktYm90OmFpLWJvdC1kZXYtcGFzcw=="
 )
+GITEA_OWNER = os.environ.get("GITEA_OWNER", "upctl")
+GITEA_TICKETS_REPO = os.environ.get("GITEA_TICKETS_REPO", "tickets")
 HEADERS = {
     "Authorization": AUTH_HEADER,
     "Content-Type": "application/json",
@@ -82,10 +84,10 @@ def main():
                     "db_type": "postgres",
                     "db_host": "postgres:5432",
                     "db_user": "gitea",
-                    "db_passwd": "*",
+                    "db_passwd": "gitea_dev",
                     "db_name": "gitea",
                     "ssl_mode": "disable",
-                    "app_name": "Huiwing Ticket System",
+                    "app_name": "UpCtl Ticket System",
                     "repo_root_path": "/data/git/repositories",
                     "lfs_root_path": "/data/git/lfs",
                     "run_user": "git",
@@ -94,8 +96,8 @@ def main():
                     "http_port": "3000",
                     "app_url": "http://localhost:8088/gitea/",
                     "admin_name": "ai-bot",
-                    "admin_passwd": "*",
-                    "admin_confirm_passwd": "*",
+                    "admin_passwd": "ai-bot-dev-pass",
+                    "admin_confirm_passwd": "ai-bot-dev-pass",
                     "admin_email": "ai-bot@example.com",
                 }).encode()
                 s, b = request(f"{GITEA_INSTALL_BASE}/install", method="POST",
@@ -136,15 +138,15 @@ def main():
         return True  # Don't fail, E2E test will show appropriate errors
 
     # Create org
-    log("Creating 'weli' organization...")
-    org = api("/orgs", {"username": "weli", "full_name": "Huiwing", "visibility": "public"})
+    log(f"Creating '{GITEA_OWNER}' organization...")
+    org = api("/orgs", {"username": GITEA_OWNER, "full_name": "UpCtl", "visibility": "public"})
     if org and org.get("id"):
         log(f"Organization created (id={org['id']})")
 
     # Create repo
-    log("Creating 'weli/tickets' repository...")
-    repo = api("/orgs/weli/repos", {
-        "name": "tickets", "description": "Ticket management repository",
+    log(f"Creating '{GITEA_OWNER}/{GITEA_TICKETS_REPO}' repository...")
+    repo = api(f"/orgs/{GITEA_OWNER}/repos", {
+        "name": GITEA_TICKETS_REPO, "description": "Ticket management repository",
         "auto_init": True, "private": False,
     })
     if repo and repo.get("id"):
@@ -157,7 +159,7 @@ def main():
         {"name": "in_progress", "color": "ffcc00", "description": "Currently being processed"},
         {"name": "blocked", "color": "ff0000", "description": "Blocked - needs attention"},
     ]:
-        resp = api("/repos/weli/tickets/labels", label)
+        resp = api(f"/repos/{GITEA_OWNER}/{GITEA_TICKETS_REPO}/labels", label)
         if resp and resp.get("name"):
             log(f"  Label '{resp['name']}' created")
 

@@ -20,7 +20,7 @@
 #   LABEL_ID            — Label numeric ID for DELETE endpoint (default: auto-detect)
 #
 # Examples:
-#   export GITEA_API_BASE="https://ci.moicen.com/api/v1/repos/weli/tickets"
+#   export GITEA_API_BASE="https://gitea.example.com/api/v1/repos/owner/tickets"
 #   export GITEA_AUTH_BASIC="ai-bot:your-token-here"
 #   bash scripts/cleanup_in_progress.sh
 

@@ -4,7 +4,7 @@ import * as crypto from "crypto";
 const BASE_URL = "http://localhost:8088";
 
 function generateJwt(): string {
-  const jwtKey = process.env.JWT_KEY || "*";
+  const jwtKey = process.env.JWT_KEY || "upctl-dev-jwt-key-change-in-production";
   const htyToken = {
     token_id: "e2e-test",
     hty_id: null,
@@ -34,7 +34,7 @@ async function loginAndGetJwt(page: Page): Promise<string> {
   await page.goto(`${BASE_URL}/login`);
   await page.waitForSelector('input[placeholder="用户名"]');
   await page.locator('input[placeholder="用户名"]').fill("demo");
-  await page.locator('input[placeholder="密码"]').fill("*");
+  await page.locator('input[placeholder="密码"]').fill("demo123");
   await page.locator('button:has-text("登录")').click();
   await page.waitForFunction(() => !!window.localStorage.getItem("Authorization"), { timeout: 10_000 });
   await expect(page.locator('a:has-text("工单列表"), h1:has-text("工单列表")')).toBeVisible({ timeout: 10_000 });

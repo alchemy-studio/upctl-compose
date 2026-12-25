@@ -51,15 +51,11 @@ fn gitea_client() -> reqwest::Client {
         .expect("gitea client")
 }
 
-/// Archive a Gitea repository by name (e.g. "huike-back").
-/// Only works for repos on ci.moicen.com owned by "weli".
+/// Archive a Gitea repository owned by the configured GITEA_OWNER.
 async fn archive_gitea_repo(repo_name: &str) -> Result<(), String> {
     let client = gitea_client();
     let auth = config::gitea_auth_header();
-    let url = format!(
-        "{}/repos/weli/{repo_name}",
-        config::gitea_api_base()
-    );
+    let url = config::gitea_owner_repo_api_prefix(repo_name);
     let payload = serde_json::json!({"archived": true});
     let resp = client
         .patch(&url)
@@ -73,7 +69,7 @@ async fn archive_gitea_repo(repo_name: &str) -> Result<(), String> {
         let body = resp.text().await.unwrap_or_default();
         return Err(format!("Gitea {status}: {body}"));
     }
-    tracing::info!("[archive_gitea_repo] archived weli/{repo_name}");
+    tracing::info!("[archive_gitea_repo] archived {}/{repo_name}", config::gitea_owner());
     Ok(())
 }
 
@@ -82,10 +78,7 @@ async fn gitea_label_values(
 ) -> Result<Vec<serde_json::Value>, StatusCode> {
     let auth = config::gitea_auth_header();
     let resp = client
-        .get(format!(
-            "{}/repos/weli/tickets/labels",
-            config::gitea_api_base()
-        ))
+        .get(format!("{}/labels", config::gitea_tickets_api_prefix()))
         .header("Authorization", auth.as_str())
         .send()
         .await
@@ -211,10 +204,7 @@ pub async fn gitea_list_tickets(
     let state = params.get("state").map(|s| s.as_str()).unwrap_or("open");
     let limit = params.get("limit").map(|s| s.as_str()).unwrap_or("50");
     let page = params.get("page").map(|s| s.as_str()).unwrap_or("1");
-    let mut url = format!(
-        "{}/repos/weli/tickets/issues?state={state}&limit={limit}&page={page}",
-        config::gitea_api_base()
-    );
+    let mut url = format!("{}/issues?state={state}&limit={limit}&page={page}", config::gitea_tickets_api_prefix());
 
     if let Some(labels) = params.get("labels") {
         url = format!("{url}&labels={labels}");
@@ -384,10 +374,7 @@ pub async fn gitea_add_label(
     });
 
     let resp = client
-        .post(format!(
-            "{}/repos/weli/tickets/issues/{id}/labels",
-            config::gitea_api_base()
-        ))
+        .post(format!("{}/issues/{id}/labels", config::gitea_tickets_api_prefix()))
         .header("Authorization", auth.as_str())
         .header("Content-Type", "application/json")
         .json(&payload)
@@ -427,10 +414,7 @@ pub async fn gitea_remove_label(
     let auth = config::gitea_auth_header();
 
     let resp = client
-        .delete(format!(
-            "{}/repos/weli/tickets/issues/{id}/labels/{label_id}",
-            config::gitea_api_base()
-        ))
+        .delete(format!("{}/issues/{id}/labels/{label_id}", config::gitea_tickets_api_prefix()))
         .header("Authorization", auth.as_str())
         .send()
         .await
@@ -488,10 +472,7 @@ pub async fn gitea_create_ticket(
     });
 
     let resp = client
-        .post(format!(
-            "{}/repos/weli/tickets/issues",
-            config::gitea_api_base()
-        ))
+        .post(format!("{}/issues", config::gitea_tickets_api_prefix()))
         .header("Authorization", auth.as_str())
         .header("Content-Type", "application/json")
         .json(&payload)
@@ -531,17 +512,11 @@ pub async fn gitea_get_ticket(
 
     let (issue_resp, comments_resp) = tokio::join!(
         client
-            .get(format!(
-                "{}/repos/weli/tickets/issues/{id}",
-                config::gitea_api_base()
-            ))
+            .get(format!("{}/issues/{id}", config::gitea_tickets_api_prefix()))
             .header("Authorization", auth.as_str())
             .send(),
         client
-            .get(format!(
-                "{}/repos/weli/tickets/issues/{id}/comments",
-                config::gitea_api_base()
-            ))
+            .get(format!("{}/issues/{id}/comments", config::gitea_tickets_api_prefix()))
             .header("Authorization", auth.as_str())
             .send(),
     );
@@ -645,10 +620,7 @@ pub async fn gitea_add_comment(
     let auth = config::gitea_auth_header();
 
     let issue_resp = client
-        .get(format!(
-            "{}/repos/weli/tickets/issues/{id}",
-            config::gitea_api_base()
-        ))
+        .get(format!("{}/issues/{id}", config::gitea_tickets_api_prefix()))
         .header("Authorization", auth.as_str())
         .send()
         .await
@@ -687,10 +659,7 @@ pub async fn gitea_add_comment(
     let payload = serde_json::json!({ "body": body });
 
     let resp = client
-        .post(format!(
-            "{}/repos/weli/tickets/issues/{id}/comments",
-            config::gitea_api_base()
-        ))
+        .post(format!("{}/issues/{id}/comments", config::gitea_tickets_api_prefix()))
         .header("Authorization", auth.as_str())
         .header("Content-Type", "application/json")
         .json(&payload)
@@ -743,10 +712,7 @@ pub async fn gitea_update_ticket(
     if let Some(ref new_state) = req.state {
         let payload = serde_json::json!({ "state": new_state });
         let resp = client
-            .patch(format!(
-                "{}/repos/weli/tickets/issues/{id}",
-                config::gitea_api_base()
-            ))
+            .patch(format!("{}/issues/{id}", config::gitea_tickets_api_prefix()))
             .header("Authorization", auth.as_str())
             .header("Content-Type", "application/json")
             .json(&payload)
@@ -770,10 +736,7 @@ pub async fn gitea_update_ticket(
         } else {
             let payload = serde_json::json!({ "labels": label_ids });
             let resp = client
-                .post(format!(
-                    "{}/repos/weli/tickets/issues/{id}/labels",
-                    config::gitea_api_base()
-                ))
+                .post(format!("{}/issues/{id}/labels", config::gitea_tickets_api_prefix()))
                 .header("Authorization", auth.as_str())
                 .header("Content-Type", "application/json")
                 .json(&payload)
@@ -795,10 +758,7 @@ pub async fn gitea_update_ticket(
         let label_ids = label_names_to_ids(&req.unlabels, &label_map);
         for lid in label_ids {
             let result = client
-                .delete(format!(
-                    "{}/repos/weli/tickets/issues/{id}/labels/{lid}",
-                    config::gitea_api_base()
-                ))
+                .delete(format!("{}/issues/{id}/labels/{lid}", config::gitea_tickets_api_prefix()))
                 .header("Authorization", auth.as_str())
                 .send()
                 .await;
@@ -841,10 +801,7 @@ pub async fn gitea_close_ticket(
 
     let payload = serde_json::json!({ "state": "closed" });
     let resp = client
-        .patch(format!(
-            "{}/repos/weli/tickets/issues/{id}",
-            config::gitea_api_base()
-        ))
+        .patch(format!("{}/issues/{id}", config::gitea_tickets_api_prefix()))
         .header("Authorization", auth.as_str())
         .header("Content-Type", "application/json")
         .json(&payload)
@@ -863,10 +820,7 @@ pub async fn gitea_close_ticket(
     let in_progress_ids = label_names_to_ids(&["in_progress".to_string()], &label_map);
     for lid in in_progress_ids {
         let resp = client
-            .delete(format!(
-                "{}/repos/weli/tickets/issues/{id}/labels/{lid}",
-                config::gitea_api_base()
-            ))
+            .delete(format!("{}/issues/{id}/labels/{lid}", config::gitea_tickets_api_prefix()))
             .header("Authorization", auth.as_str())
             .send()
             .await;
@@ -1106,10 +1060,7 @@ pub async fn emergency_stop_ticket(
     let comment_body = format!("🛑 已向 agent 发送急停信号（ESC ×2，session: {session}）");
     let comment_payload = serde_json::json!({ "body": comment_body });
     let _ = client
-        .post(format!(
-            "{}/repos/weli/tickets/issues/{id}/comments",
-            config::gitea_api_base()
-        ))
+        .post(format!("{}/issues/{id}/comments", config::gitea_tickets_api_prefix()))
         .header("Authorization", auth.as_str())
         .header("Content-Type", "application/json")
         .json(&comment_payload)
@@ -1144,10 +1095,7 @@ async fn build_ticket_context(ticket_number: i64) -> Result<String, StatusCode> 
 
     // Fetch issue
     let issue_resp = client
-        .get(format!(
-            "{}/repos/weli/tickets/issues/{ticket_number}",
-            config::gitea_api_base()
-        ))
+        .get(format!("{}/issues/{ticket_number}", config::gitea_tickets_api_prefix()))
         .header("Authorization", auth.as_str())
         .send()
         .await
@@ -1174,10 +1122,7 @@ async fn build_ticket_context(ticket_number: i64) -> Result<String, StatusCode> 
 
     // Fetch comments
     let comments_val: Vec<serde_json::Value> = client
-        .get(format!(
-            "{}/repos/weli/tickets/issues/{ticket_number}/comments",
-            config::gitea_api_base()
-        ))
+        .get(format!("{}/issues/{ticket_number}/comments", config::gitea_tickets_api_prefix()))
         .header("Authorization", auth.as_str())
         .send()
         .await
@@ -1571,7 +1516,7 @@ pub async fn update_project(
         // When archiving a Gitea-hosted project, also archive the repo
         if val {
             if let Some(ref repo_url) = projects[idx].repo_url {
-                if repo_url.contains("ci.moicen.com/weli/") {
+                if config::repo_url_matches_configured_gitea(repo_url) {
                     let repo_name = repo_url.rsplit('/').next().unwrap_or("");
                     if !repo_name.is_empty() {
                         let result = archive_gitea_repo(repo_name).await;

@@ -23,7 +23,7 @@ async function loginAndGetJwt(page: Page): Promise<string> {
   await page.goto(`${BASE_URL}/login`);
   await page.waitForSelector('input[placeholder="用户名"]');
   await page.locator('input[placeholder="用户名"]').fill("demo");
-  await page.locator('input[placeholder="密码"]').fill("*");
+  await page.locator('input[placeholder="密码"]').fill("demo123");
   await page.locator('button:has-text("登录")').click();
   // Wait for JWT to be stored (login API succeeded)
   await page.waitForFunction(

@@ -8,11 +8,93 @@ pub fn port() -> u16 {
 }
 
 pub fn gitea_api_base() -> String {
-    env::var("GITEA_API_BASE").unwrap_or_else(|_| "https://ci.moicen.com/api/v1".to_string())
+    env::var("GITEA_API_BASE").expect("GITEA_API_BASE env var must be set")
 }
 
 pub fn gitea_auth_header() -> String {
     env::var("GITEA_AUTH_HEADER").expect("GITEA_AUTH_HEADER env var must be set")
+}
+
+pub fn gitea_owner() -> String {
+    env::var("GITEA_OWNER").expect("GITEA_OWNER env var must be set")
+}
+
+pub fn gitea_tickets_repo() -> String {
+    env::var("GITEA_TICKETS_REPO").unwrap_or_else(|_| "tickets".to_string())
+}
+
+pub fn gitea_tickets_api_prefix() -> String {
+    format!(
+        "{}/repos/{}/{}",
+        gitea_api_base().trim_end_matches('/'),
+        gitea_owner(),
+        gitea_tickets_repo()
+    )
+}
+
+pub fn gitea_owner_repo_api_prefix(repo_name: &str) -> String {
+    format!(
+        "{}/repos/{}/{}",
+        gitea_api_base().trim_end_matches('/'),
+        gitea_owner(),
+        repo_name
+    )
+}
+
+pub fn gitea_web_base() -> String {
+    if let Ok(web_base) = env::var("GITEA_WEB_BASE") {
+        let trimmed = web_base.trim().trim_end_matches('/').to_string();
+        if !trimmed.is_empty() {
+            return trimmed;
+        }
+    }
+    gitea_api_base()
+        .trim_end_matches('/')
+        .trim_end_matches("/api/v1")
+        .trim_end_matches('/')
+        .to_string()
+}
+
+pub fn repo_url_matches_configured_gitea(repo_url: &str) -> bool {
+    let marker = format!("{}/{}/", gitea_web_base(), gitea_owner());
+    repo_url.contains(&marker)
+}
+
+#[cfg(test)]
+mod gitea_config_tests {
+    use super::*;
+    use std::sync::Mutex;
+
+    static ENV_LOCK: Mutex<()> = Mutex::new(());
+
+    fn set_gitea_env() {
+        env::set_var("GITEA_API_BASE", "http://gitea:3000/api/v1/");
+        env::set_var("GITEA_OWNER", "upctl");
+        env::set_var("GITEA_TICKETS_REPO", "tickets");
+        env::remove_var("GITEA_WEB_BASE");
+    }
+
+    #[test]
+    fn tickets_prefix_uses_owner_and_repo() {
+        let _guard = ENV_LOCK.lock().unwrap();
+        set_gitea_env();
+        assert_eq!(
+            gitea_tickets_api_prefix(),
+            "http://gitea:3000/api/v1/repos/upctl/tickets"
+        );
+    }
+
+    #[test]
+    fn archive_match_uses_configured_web_base() {
+        let _guard = ENV_LOCK.lock().unwrap();
+        set_gitea_env();
+        assert!(repo_url_matches_configured_gitea(
+            "http://gitea:3000/upctl/e2e-test-repo"
+        ));
+        assert!(!repo_url_matches_configured_gitea(
+            "https://example.invalid/upctl/e2e-test-repo"
+        ));
+    }
 }
 
 pub fn jwt_key() -> Vec<u8> {

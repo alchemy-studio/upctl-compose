@@ -5,7 +5,7 @@ const BASE_URL = "http://localhost:8088";
 
 /** Generate a dev JWT for upctl-compose (JWT_KEY from docker-compose.yml). */
 function generateJwt(roles?: { role_key: string }[]): string {
-  const jwtKey = process.env.JWT_KEY || "*";
+  const jwtKey = process.env.JWT_KEY || "upctl-dev-jwt-key-change-in-production";
   const htyToken = {
     token_id: "e2e-agent-test",
     hty_id: null,

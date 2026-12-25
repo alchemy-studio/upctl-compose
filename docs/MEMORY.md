@@ -58,8 +58,11 @@ upctl-compose 是一个 Docker Compose 多容器部署栈，所有服务通过 `
 |------|--------|------|
 | `DEEPSEEK_API_KEY` | 空（需在 `.env` 中配置） | DeepSeek API 密钥 |
 | `DEFAULT_MODEL` | `deepseek-v4-flash` | DeepSeek 模型名称 |
-| `JWT_KEY` | `*` | JWT 签名密钥（开发用） |
-| `GITEA_AUTH_HEADER` | `*` | Gitea API 认证头 |
+| `JWT_KEY` | `upctl-dev-jwt-key-change-in-production` | JWT 签名密钥（开发用） |
+| `GITEA_API_BASE` | `http://gitea:3000/api/v1` | 本地 Compose Gitea API |
+| `GITEA_OWNER` | `upctl` | 工单仓库所属组织 |
+| `GITEA_TICKETS_REPO` | `tickets` | 工单仓库名 |
+| `GITEA_AUTH_HEADER` | `Basic YWktYm90OmFpLWJvdC1kZXYtcGFzcw==` | Gitea API 认证头 |
 | `POLL_INTERVAL` | `300` | ai-agent 轮询间隔（秒） |
 | `AGENT_BACKEND` | `local` | Agent 后端模式（local/ssh） |
 | `DATA_DIR` | `./data` | upctl-svc 数据目录 |
@@ -123,25 +126,11 @@ GitHub Actions 工作流（`.github/workflows/ci.yml`）：
 - 初始化脚本：`docker compose exec ai-agent python3 /app/setup-gitea.py`
 - 手动触发 AI 处理：`docker compose exec ai-agent python3 /app/poll_worker.py --once`
 
-## 出网代理
-
-moicen 服务器上的 Rust 编译、npm install、git 操作等需要通过代理出网：
-
-```
-moicen SSH :1080 → alchemy V2Ray SOCKS5 :1080 → 互联网
-```
-
-通过 `huiwing-tunnel-alchemy` 脚本一键建立 SSH 隧道：
-```bash
-ssh -N -L 127.0.0.1:1080:127.0.0.1:1080 weli@alchemy-studio.cn
-```
-
 ## 相关文档
 
 | 主题 | 路径 |
 |------|------|
 | 系统架构 | `ARCHITECTURE.md` |
-| 部署架构 | `docs/deployment-architecture.md` |
 | 用户手册（PDF） | `userguide/userguide.pdf` |
 | Agent 可靠性工程（PDF） | `userguide/upctl-pitch.pdf` |
 | docker-compose.yml | `docker-compose.yml` |

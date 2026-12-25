@@ -29,7 +29,7 @@ GITEA_API_BASE = os.environ.get(
 
 def generate_jwt() -> str:
     """Generate a JWT for upctl-svc HtyToken auth using dev JWT_KEY."""
-    jwt_key = os.environ.get("JWT_KEY", "*")
+    jwt_key = os.environ.get("JWT_KEY", "upctl-dev-jwt-key-change-in-production")
 
     # Minimal HtyToken with ADMIN role so is_admin_or_tester returns true
     hty_token = {
@@ -179,7 +179,10 @@ def test_project_archive():
         test_name = f"e2e-archive-test-{ts}"
         created = api_post("/projects", {
             "name": test_name,
-            "repo_url": "https://ci.moicen.com/weli/e2e-test-repo",
+            "repo_url": "{}/{}/e2e-test-repo".format(
+                os.environ.get("GITEA_WEB_BASE", "http://gitea:3000").rstrip("/"),
+                os.environ.get("GITEA_OWNER", "upctl"),
+            ),
             "memory_doc": "E2E test project for archive verification",
             "is_open_source": False,
         })
@@ -215,7 +218,7 @@ def test_create_and_close_ticket():
             "title": "E2E test: create a repo with sample code and CI",
             "body": (
                 "## Task\n\n"
-                "Create a new repository called `e2e-test-repo` in the weli organization. "
+                "Create a new repository called `e2e-test-repo` in the configured Gitea organization. "
                 "Add a simple Python script (`hello.py`) that prints 'Hello, upctl-compose!'. "
                 "Create a GitHub Actions CI workflow (`.github/workflows/ci.yml`) that runs "
                 "the script on every push. Verify the CI passes.\n\n"
